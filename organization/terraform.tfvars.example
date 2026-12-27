@@ -1,0 +1,8 @@
+management_account_id = "111111111111"
+region = "us-east-1"
+account_emails = {
+  development = "dev@example.com"
+  staging = "staging@example.com"
+  production = "prod@example.com"
+  archive = "logs@example.com"
+}
