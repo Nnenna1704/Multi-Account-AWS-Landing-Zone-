@@ -37,7 +37,7 @@ jobs:
             if ! output=$(terraform "$command" -no-color 2>&1); then
               printf '%s\n' "$output"
               message=${output//%/%25}
-              message=${message//\n'/%0A}
+              message=${message//$'\n'/%0A}
               printf '::error title=Terraform %s::%s\n' "$command" "$message"
               exit 1
             fi
