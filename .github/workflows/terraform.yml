@@ -21,14 +21,25 @@ jobs:
       run:
         working-directory: ${{ matrix.root }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: 1.14.6
           terraform_wrapper: false
       - run: terraform fmt -check -recursive
       - run: terraform init -backend=false -input=false -lockfile=readonly
-      - run: terraform validate
-      - run: terraform test -no-color
+      - name: Validate configuration and run mocked tests
+        shell: bash
+        run: |
+          for command in validate test; do
+            if ! output=$(terraform "$command" -no-color 2>&1); then
+              printf '%s\n' "$output"
+              message=${output//%/%25}
+              message=${message//\n'/%0A}
+              printf '::error title=Terraform %s::%s\n' "$command" "$message"
+              exit 1
+            fi
+            printf '%s\n' "$output"
+          done
